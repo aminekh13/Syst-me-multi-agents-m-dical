@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Pin versions to avoid API incompatibilities
+RUN pip install --no-cache-dir \
+    "mcp>=1.0.0" \
+    "fastmcp>=0.1.0,<1.0.0" \
+    "uvicorn[standard]>=0.30.0"
+
+COPY mcp_server/ .
+
+EXPOSE 8001
+CMD ["python", "server.py"]

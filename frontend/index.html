@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orientation Clinique Préliminaire</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal-50: #E1F5EE;
+      --teal-100: #9FE1CB;
+      --teal-200: #5DCAA5;
+      --teal-600: #0F6E56;
+      --teal-800: #085041;
+      --blue-50: #E6F1FB;
+      --blue-600: #185FA5;
+      --blue-800: #0C447C;
+      --amber-50: #FAEEDA;
+      --amber-600: #854F0B;
+      --red-50: #FCEBEB;
+      --red-600: #A32D2D;
+      --gray-50: #F1EFE8;
+      --gray-100: #D3D1C7;
+      --gray-400: #888780;
+      --gray-600: #5F5E5A;
+      --gray-800: #444441;
+      --purple-50: #EEEDFE;
+      --purple-600: #534AB7;
+      --purple-800: #3C3489;
+
+      --bg: #F8FAFB;
+      --surface: #FFFFFF;
+      --border: rgba(0,0,0,0.10);
+      --border-strong: rgba(0,0,0,0.18);
+      --text-primary: #1A1A1A;
+      --text-secondary: #5F5E5A;
+      --text-muted: #9A9895;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111314;
+        --surface: #1C1F21;
+        --border: rgba(255,255,255,0.08);
+        --border-strong: rgba(255,255,255,0.14);
+        --text-primary: #EDECEA;
+        --text-secondary: #A8A6A2;
+        --text-muted: #6B6965;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1rem 3rem;
+    }
+
+    header {
+      width: 100%;
+      max-width: 760px;
+      padding: 2rem 0 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal-50);
+      color: var(--teal-600);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .main {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* ── Steps indicator ── */
+    .steps {
+      display: flex;
+      gap: 0;
+      margin-bottom: 2rem;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .step.active .step-dot {
+      background: var(--teal-200);
+      border-color: var(--teal-600);
+      color: var(--teal-800);
+    }
+
+    .step.done .step-dot {
+      background: var(--teal-600);
+      border-color: var(--teal-600);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .step-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    .step.active .step-label { color: var(--teal-600); font-weight: 500; }
+    .step.done .step-label { color: var(--text-secondary); }
+
+    .step-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin: 0 8px;
+    }
+
+    .step.done .step-line { background: var(--teal-600); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 14px;
+      background: var(--teal-200);
+      border-radius: 2px;
+    }
+
+    /* ── Form elements ── */
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    label:first-child { margin-top: 0; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--teal-200);
+      box-shadow: 0 0 0 3px rgba(93,202,165,0.15);
+    }
+
+    textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--teal-600);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: var(--bg); }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    /* ── Q&A bubbles ── */
+    .qa-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 88%;
+    }
+
+    .bubble.system {
+      background: var(--teal-50);
+      color: var(--teal-800);
+      border: 0.5px solid rgba(15,110,86,0.15);
+      align-self: flex-start;
+    }
+
+    .bubble.patient {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border-strong);
+      align-self: flex-end;
+    }
+
+    .bubble-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      opacity: 0.65;
+      margin-bottom: 4px;
+    }
+
+    /* ── Tabs (report) ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: inherit;
+    }
+
+    .tab.active {
+      color: var(--teal-600);
+      border-bottom-color: var(--teal-600);
+    }
+
+    /* ── Markdown rendering ── */
+    .markdown h1 { font-size: 20px; font-weight: 500; margin: 1.5rem 0 0.75rem; }
+    .markdown h2 { font-size: 16px; font-weight: 500; margin: 1.25rem 0 0.5rem; color: var(--teal-600); }
+    .markdown h3 { font-size: 14px; font-weight: 500; margin: 1rem 0 0.4rem; }
+    .markdown p { font-size: 14px; line-height: 1.75; margin: 0.5rem 0; color: var(--text-primary); }
+    .markdown ul, .markdown ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+    .markdown li { font-size: 14px; line-height: 1.75; color: var(--text-primary); }
+    .markdown strong { font-weight: 500; }
+    .markdown hr { border: none; border-top: 0.5px solid var(--border); margin: 1.25rem 0; }
+    .markdown blockquote {
+      border-left: 3px solid var(--teal-200);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* ── Alert / info box ── */
+    .alert {
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .alert-info { background: var(--blue-50); color: var(--blue-800); border: 0.5px solid rgba(24,95,165,0.18); }
+    .alert-warn { background: var(--amber-50); color: var(--amber-600); border: 0.5px solid rgba(133,79,11,0.18); }
+    .alert-danger { background: var(--red-50); color: var(--red-600); border: 0.5px solid rgba(163,45,45,0.18); }
+    .alert-success { background: var(--teal-50); color: var(--teal-600); border: 0.5px solid rgba(15,110,86,0.18); }
+
+    /* ── Progress bar (questions) ── */
+    .progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--teal-200);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Loader ── */
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--teal-600);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .loading-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .loading-phase {
+      font-size: 14px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .loading-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .loading-elapsed {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .loading-bar-track {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      background: var(--teal-200);
+      border-radius: 1px;
+      width: 35%;
+      animation: indeterminate 1.4s ease-in-out infinite;
+    }
+
+    @keyframes indeterminate {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(400%); }
+    }
+
+    .alert-danger .error-detail {
+      margin-top: 6px;
+      font-size: 12px;
+      opacity: 0.75;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      word-break: break-all;
+    }
+
+    /* ── Disclaimer footer ── */
+    .disclaimer {
+      margin-top: 2.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* ── Thread ID chip ── */
+    .thread-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gray-50);
+      color: var(--gray-600);
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      border: 0.5px solid var(--border);
+    }
+
+    /* ── Summary grid ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-cell {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .summary-cell-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .summary-cell-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* ── Print ── */
+    @media print {
+      header, .steps, .btn, .tabs, .disclaimer { display: none !important; }
+      .card { border: 1px solid #ccc; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">⚕ Exercice académique</div>
+  <h1>Système d'orientation clinique préliminaire</h1>
+  <p>Multi-agents LangGraph · FastAPI · MCP — Ce système ne remplace pas une consultation médicale.</p>
+</header>
+
+<main class="main" id="app">
+  <!-- Rendered by JS -->
+</main>
+
+<div class="disclaimer">
+  ⚕ Ce système est un exercice académique. Il ne constitue pas un dispositif médical et ne fournit
+  aucun diagnostic définitif. Les orientations produites sont préliminaires et indicatives.
+  Consultez toujours un professionnel de santé qualifié.
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────
+const API = 'http://localhost:8000';
+
+const state = {
+  screen: 'intake',       // intake | qa | physician | report
+  loading: false,
+  loadingPhase: '',
+  loadingStartTime: null,
+  error: null,
+  threadId: null,
+  patientName: '',
+  patientAge: '',
+  initialCase: '',
+  qaHistory: [],          // [{question, answer}]
+  currentQuestion: null,
+  questionNumber: 0,
+  currentAnswer: '',
+  diagnosticSummary: null,
+  interimCare: null,
+  physicianTreatment: '',
+  physicianNotes: '',
+  finalReport: null,
+};
+
+// ── Render ────────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  app.appendChild(renderSteps());
+
+  if (state.error) {
+    const err = document.createElement('div');
+    err.className = 'alert alert-danger';
+    err.innerHTML = `<strong>Erreur</strong> : ${escHtml(state.error.message || state.error)}${
+      state.error.detail ? `<div class="error-detail">${escHtml(state.error.detail)}</div>` : ''
+    }`;
+    app.appendChild(err);
+  }
+
+  if (state.loading) {
+    const elapsed = state.loadingStartTime
+      ? Math.floor((Date.now() - state.loadingStartTime) / 1000) : 0;
+    const ld = document.createElement('div');
+    ld.className = 'loading-card';
+    ld.innerHTML = `
+      <div class="loading-row">
+        <span class="spinner"></span>
+        <div class="loading-info">
+          <span class="loading-phase" id="loading-phase">${escHtml(state.loadingPhase || 'Traitement en cours…')}</span>
+          <div class="loading-meta">
+            <span class="loading-elapsed" id="loading-elapsed">${formatElapsed(elapsed)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="loading-bar-track"><div class="loading-bar-fill"></div></div>
+    `;
+    app.appendChild(ld);
+    return;
+  }
+
+  if (state.threadId) {
+    const chip = document.createElement('div');
+    chip.className = 'thread-chip';
+    chip.textContent = `Thread: ${state.threadId.slice(0, 16)}…`;
+    app.appendChild(chip);
+  }
+
+  switch (state.screen) {
+    case 'intake':   app.appendChild(renderIntake());   break;
+    case 'qa':       app.appendChild(renderQA());       break;
+    case 'physician':app.appendChild(renderPhysician()); break;
+    case 'report':   app.appendChild(renderReport());   break;
+  }
+}
+
+function renderSteps() {
+  const steps = [
+    { id: 'intake',    label: 'Cas patient' },
+    { id: 'qa',        label: 'Questions' },
+    { id: 'physician', label: 'Médecin' },
+    { id: 'report',    label: 'Rapport' },
+  ];
+
+  const screenOrder = ['intake','qa','physician','report'];
+  const currentIdx = screenOrder.indexOf(state.screen);
+
+  const div = document.createElement('div');
+  div.className = 'steps';
+
+  steps.forEach((s, i) => {
+    const step = document.createElement('div');
+    const isDone = i < currentIdx;
+    const isActive = i === currentIdx;
+    step.className = `step${isDone ? ' done' : isActive ? ' active' : ''}`;
+
+    const dot = document.createElement('div');
+    dot.className = 'step-dot';
+    dot.textContent = isDone ? '✓' : String(i + 1);
+
+    const label = document.createElement('span');
+    label.className = 'step-label';
+    label.textContent = s.label;
+
+    step.appendChild(dot);
+    step.appendChild(label);
+
+    if (i < steps.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'step-line';
+      step.appendChild(line);
+    }
+
+    div.appendChild(step);
+  });
+
+  return div;
+}
+
+// ── Screen 1: Patient intake ───────────────────────────────────────────────
+function renderIntake() {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  card.innerHTML = `
+    <div class="card-title">Informations patient</div>
+    <div class="alert alert-info" style="margin-bottom:1.25rem;">
+      Décrivez le cas du patient. Le système posera ensuite 5 questions pour compléter la collecte d'informations.
+    </div>
+    <label>Nom complet du patient *</label>
+    <input type="text" id="inp-name" placeholder="ex: Marie Dupont" value="${state.patientName}" />
+
+    <label>Âge (années)</label>
+    <input type="number" id="inp-age" placeholder="ex: 42" value="${state.patientAge}" min="0" max="120" />
+
+    <label>Description initiale du cas *</label>
+    <textarea id="inp-case" placeholder="Décrivez les symptômes principaux, leur durée, leur intensité…">${state.initialCase}</textarea>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btn-start">Démarrer la consultation →</button>
+    </div>
+  `;
+
+  card.querySelector('#btn-start').onclick = handleStartConsultation;
+  return card;
+}
+
+// ── Screen 2: Q&A ─────────────────────────────────────────────────────────
+function renderQA() {
+  const frag = document.createDocumentFragment();
+
+  // Progress bar
+  const track = document.createElement('div');
+  track.className = 'progress-track';
+  const fill = document.createElement('div');
+  fill.className = 'progress-fill';
+  fill.style.width = `${(state.questionNumber / 5) * 100}%`;
+  track.appendChild(fill);
+  frag.appendChild(track);
+
+  const info = document.createElement('div');
+  info.style.cssText = 'font-size:13px;color:var(--text-muted);margin-bottom:1.25rem;';
+  info.textContent = `Question ${state.questionNumber} / 5`;
+  frag.appendChild(info);
+
+  // Q&A history
+  if (state.qaHistory.length > 0) {
+    const hist = document.createElement('div');
+    hist.className = 'card qa-list';
+    hist.querySelector && 0;
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = 'Questions posées';
+    hist.appendChild(title);
+
+    const list = document.createElement('div');
+    list.className = 'qa-list';
+
+    state.qaHistory.forEach(({ question, answer }) => {
+      const q = document.createElement('div');
+      q.className = 'bubble system';
+      q.innerHTML = `<div class="bubble-label">Agent</div>${escHtml(question)}`;
+      list.appendChild(q);
+
+      const a = document.createElement('div');
+      a.className = 'bubble patient';
+      a.innerHTML = `<div class="bubble-label">Patient</div>${escHtml(answer)}`;
+      list.appendChild(a);
+    });
+
+    hist.appendChild(list);
+    frag.appendChild(hist);
+  }
+
+  // Current question
+  if (state.currentQuestion) {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = `Question ${state.questionNumber}`;
+    card.appendChild(title);
+
+    const q = document.createElement('div');
+    q.className = 'bubble system';
+    q.style.maxWidth = '100%';
+    q.textContent = state.currentQuestion;
+    card.appendChild(q);
+
+    const label = document.createElement('label');
+    label.textContent = 'Votre réponse';
+    label.style.marginTop = '1rem';
+    card.appendChild(label);
+
+    const textarea = document.createElement('textarea');
+    textarea.id = 'inp-answer';
+    textarea.placeholder = 'Tapez votre réponse ici…';
+    textarea.value = state.currentAnswer;
+    textarea.oninput = e => { state.currentAnswer = e.target.value; };
+    card.appendChild(textarea);
+
+    const btns = document.createElement('div');
+    btns.className = 'btn-group';
+
+    const btnSend = document.createElement('button');
+    btnSend.className = 'btn btn-primary';
+    btnSend.textContent = state.questionNumber < 5 ? 'Répondre →' : 'Envoyer la dernière réponse →';
+    btnSend.onclick = handleSendAnswer;
+    btns.appendChild(btnSend);
+
+    card.appendChild(btns);
+    frag.appendChild(card);
+  }
+
+  // Synthesis result (after all 5 questions)
+  if (state.diagnosticSummary) {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = 'Synthèse clinique préliminaire';
+    card.appendChild(title);
+
+    const pre = document.createElement('div');
+    pre.className = 'markdown';
+    pre.style.cssText = 'white-space:pre-wrap;font-size:14px;line-height:1.75;color:var(--text-primary);';
+    pre.textContent = state.diagnosticSummary;
+    card.appendChild(pre);
+
+    if (state.interimCare) {
+      const hr = document.createElement('hr');
+      card.appendChild(hr);
+
+      const care = document.createElement('div');
+      care.style.cssText = 'white-space:pre-wrap;font-size:14px;line-height:1.75;color:var(--text-secondary);';
+      care.textContent = state.interimCare;
+      card.appendChild(care);
+    }
+
+    const btns = document.createElement('div');
+    btns.className = 'btn-group';
+    const btnNext = document.createElement('button');
+    btnNext.className = 'btn btn-primary';
+    btnNext.textContent = 'Transmettre au médecin →';
+    btnNext.onclick = () => { state.screen = 'physician'; render(); };
+    btns.appendChild(btnNext);
+    card.appendChild(btns);
+
+    frag.appendChild(card);
+  }
+
+  return frag;
+}
+
+// ── Screen 3: Physician review ─────────────────────────────────────────────
+function renderPhysician() {
+  const frag = document.createDocumentFragment();
+
+  const alertDiv = document.createElement('div');
+  alertDiv.className = 'alert alert-warn';
+  alertDiv.innerHTML = `
+    <strong>Revue du médecin traitant requise</strong><br/>
+    Veuillez examiner la synthèse clinique préliminaire ci-dessous et renseigner 
+    votre traitement ou conduite à tenir avant la génération du rapport final.
+  `;
+  frag.appendChild(alertDiv);
+
+  if (state.diagnosticSummary) {
+    const summCard = document.createElement('div');
+    summCard.className = 'card';
+    const t = document.createElement('div');
+    t.className = 'card-title';
+    t.textContent = 'Synthèse à examiner';
+    summCard.appendChild(t);
+    const pre = document.createElement('div');
+    pre.style.cssText = 'white-space:pre-wrap;font-size:14px;line-height:1.75;color:var(--text-primary);';
+    pre.textContent = state.diagnosticSummary;
+    summCard.appendChild(pre);
+
+    if (state.interimCare) {
+      const hr = document.createElement('hr');
+      summCard.appendChild(hr);
+      const care = document.createElement('div');
+      care.style.cssText = 'white-space:pre-wrap;font-size:13px;line-height:1.75;color:var(--text-secondary);';
+      care.textContent = state.interimCare;
+      summCard.appendChild(care);
+    }
+
+    frag.appendChild(summCard);
+  }
+
+  const formCard = document.createElement('div');
+  formCard.className = 'card';
+  const ft = document.createElement('div');
+  ft.className = 'card-title';
+  ft.textContent = 'Évaluation du médecin';
+  formCard.appendChild(ft);
+
+  const l1 = document.createElement('label');
+  l1.textContent = 'Traitement / conduite à tenir *';
+  formCard.appendChild(l1);
+
+  const ta1 = document.createElement('textarea');
+  ta1.id = 'inp-treatment';
+  ta1.placeholder = 'Précisez votre prescription, les examens complémentaires recommandés, ou la conduite à tenir…';
+  ta1.value = state.physicianTreatment;
+  ta1.oninput = e => { state.physicianTreatment = e.target.value; };
+  formCard.appendChild(ta1);
+
+  const l2 = document.createElement('label');
+  l2.textContent = 'Notes complémentaires';
+  formCard.appendChild(l2);
+
+  const ta2 = document.createElement('textarea');
+  ta2.id = 'inp-notes';
+  ta2.placeholder = 'Observations, contre-indications, suivi recommandé…';
+  ta2.value = state.physicianNotes;
+  ta2.oninput = e => { state.physicianNotes = e.target.value; };
+  formCard.appendChild(ta2);
+
+  const btns = document.createElement('div');
+  btns.className = 'btn-group';
+  const btnSubmit = document.createElement('button');
+  btnSubmit.className = 'btn btn-primary';
+  btnSubmit.textContent = 'Valider et générer le rapport →';
+  btnSubmit.onclick = handlePhysicianSubmit;
+  btns.appendChild(btnSubmit);
+  formCard.appendChild(btns);
+
+  frag.appendChild(formCard);
+  return frag;
+}
+
+// ── Screen 4: Final report ─────────────────────────────────────────────────
+function renderReport() {
+  const frag = document.createDocumentFragment();
+
+  const success = document.createElement('div');
+  success.className = 'alert alert-success';
+  success.textContent = '✓ Rapport d\'orientation clinique préliminaire généré avec succès.';
+  frag.appendChild(success);
+
+  const summGrid = document.createElement('div');
+  summGrid.className = 'summary-grid';
+
+  [
+    { label: 'Patient', value: state.patientName || '—' },
+    { label: 'Âge', value: state.patientAge ? `${state.patientAge} ans` : '—' },
+    { label: 'Questions posées', value: `${state.qaHistory.length} / 5` },
+    { label: 'Statut', value: 'Complété' },
+  ].forEach(({ label, value }) => {
+    const cell = document.createElement('div');
+    cell.className = 'summary-cell';
+    cell.innerHTML = `<div class="summary-cell-label">${label}</div><div class="summary-cell-value">${escHtml(value)}</div>`;
+    summGrid.appendChild(cell);
+  });
+
+  frag.appendChild(summGrid);
+
+  const reportCard = document.createElement('div');
+  reportCard.className = 'card';
+
+  const title = document.createElement('div');
+  title.className = 'card-title';
+  title.textContent = 'Rapport final';
+  reportCard.appendChild(title);
+
+  const btns = document.createElement('div');
+  btns.className = 'btn-group';
+  btns.style.marginTop = '0';
+  btns.style.marginBottom = '1.25rem';
+
+  const btnPrint = document.createElement('button');
+  btnPrint.className = 'btn btn-secondary';
+  btnPrint.textContent = '⎙ Imprimer';
+  btnPrint.onclick = () => window.print();
+  btns.appendChild(btnPrint);
+
+  const btnNew = document.createElement('button');
+  btnNew.className = 'btn btn-secondary';
+  btnNew.textContent = '+ Nouvelle consultation';
+  btnNew.onclick = resetState;
+  btns.appendChild(btnNew);
+
+  reportCard.appendChild(btns);
+
+  const md = document.createElement('div');
+  md.className = 'markdown';
+  md.innerHTML = simpleMarkdown(state.finalReport || '');
+  reportCard.appendChild(md);
+
+  frag.appendChild(reportCard);
+  return frag;
+}
+
+// ── Handlers ──────────────────────────────────────────────────────────────
+async function handleStartConsultation() {
+  const name = document.getElementById('inp-name')?.value.trim();
+  const age = document.getElementById('inp-age')?.value;
+  const caseText = document.getElementById('inp-case')?.value.trim();
+
+  if (!name || !caseText) {
+    state.error = 'Le nom du patient et la description du cas sont requis.';
+    render();
+    return;
+  }
+
+  state.patientName = name;
+  state.patientAge = age ? parseInt(age, 10) : null;
+  state.initialCase = caseText;
+  state.error = null;
+  startLoading('Création de la session patient…');
+
+  try {
+    const sessRes = await apiFetch('/sessions/start', 'POST', {
+      patient_name: name,
+      patient_age: state.patientAge,
+    });
+    state.threadId = sessRes.thread_id;
+
+    setPhase('Analyse du cas et génération de la première question…');
+
+    const consultRes = await apiFetch('/consultation/start', 'POST', {
+      thread_id: state.threadId,
+      patient_name: name,
+      patient_age: state.patientAge,
+      patient_initial_case: caseText,
+    });
+
+    applyConsultResponse(consultRes);
+    state.screen = 'qa';
+  } catch (e) {
+    state.error = e;
+  } finally {
+    stopLoading();
+    render();
+  }
+}
+
+async function handleSendAnswer() {
+  const answer = document.getElementById('inp-answer')?.value.trim();
+  if (!answer) return;
+
+  state.currentAnswer = '';
+  state.error = null;
+  const isLast = state.questionNumber >= 5;
+  startLoading(isLast ? 'Synthèse clinique en cours…' : `Analyse de la réponse, question ${state.questionNumber + 1} / 5…`);
+
+  try {
+    const res = await apiFetch('/consultation/resume', 'POST', {
+      thread_id: state.threadId,
+      patient_answer: answer,
+      resume_type: 'patient_answer',
+    });
+
+    state.qaHistory.push({ question: state.currentQuestion, answer });
+    applyConsultResponse(res);
+  } catch (e) {
+    state.error = e;
+  } finally {
+    stopLoading();
+    render();
+  }
+}
+
+async function handlePhysicianSubmit() {
+  const treatment = document.getElementById('inp-treatment')?.value.trim();
+  const notes = document.getElementById('inp-notes')?.value.trim();
+
+  if (!treatment) {
+    state.error = 'Veuillez renseigner le traitement ou la conduite à tenir.';
+    render();
+    return;
+  }
+
+  state.physicianTreatment = treatment;
+  state.physicianNotes = notes || '';
+  state.error = null;
+  startLoading('Validation de l\'évaluation médicale…');
+
+  try {
+    const res = await apiFetch(`/consultation/${state.threadId}/physician-review`, 'POST', {
+      thread_id: state.threadId,
+      physician_treatment: treatment,
+      physician_notes: notes,
+    });
+
+    setPhase('Génération du rapport final…');
+    applyConsultResponse(res);
+    state.screen = 'report';
+  } catch (e) {
+    state.error = e;
+  } finally {
+    stopLoading();
+    render();
+  }
+}
+
+function applyConsultResponse(res) {
+  if (res.question) {
+    state.currentQuestion = res.question;
+    state.questionNumber = res.question_number || (state.qaHistory.length + 1);
+  } else {
+    state.currentQuestion = null;
+  }
+
+  if (res.diagnostic_summary) state.diagnosticSummary = res.diagnostic_summary;
+  if (res.interim_care) state.interimCare = res.interim_care;
+  if (res.final_report) state.finalReport = res.final_report;
+  if (res.status) state.consultStatus = res.status;
+}
+
+function resetState() {
+  stopLoading();
+  Object.assign(state, {
+    screen: 'intake',
+    loading: false,
+    loadingPhase: '',
+    loadingStartTime: null,
+    error: null,
+    threadId: null,
+    patientName: '',
+    patientAge: '',
+    initialCase: '',
+    qaHistory: [],
+    currentQuestion: null,
+    questionNumber: 0,
+    currentAnswer: '',
+    diagnosticSummary: null,
+    interimCare: null,
+    physicianTreatment: '',
+    physicianNotes: '',
+    finalReport: null,
+  });
+  render();
+}
+
+// ── Loading helpers ────────────────────────────────────────────────────────
+let _loadTimer = null;
+
+function startLoading(phase) {
+  state.loading = true;
+  state.loadingPhase = phase || 'Traitement en cours…';
+  state.loadingStartTime = Date.now();
+  render();
+  _loadTimer = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - state.loadingStartTime) / 1000);
+    const elEl = document.getElementById('loading-elapsed');
+    if (elEl) elEl.textContent = formatElapsed(elapsed);
+    const phEl = document.getElementById('loading-phase');
+    if (phEl && phEl.textContent !== state.loadingPhase) phEl.textContent = state.loadingPhase;
+  }, 500);
+}
+
+function setPhase(phase) {
+  state.loadingPhase = phase;
+  const el = document.getElementById('loading-phase');
+  if (el) el.textContent = phase;
+}
+
+function stopLoading() {
+  state.loading = false;
+  state.loadingStartTime = null;
+  if (_loadTimer) { clearInterval(_loadTimer); _loadTimer = null; }
+}
+
+function formatElapsed(secs) {
+  const m = Math.floor(secs / 60).toString().padStart(2, '0');
+  const s = (secs % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────
+async function apiFetch(path, method, body) {
+  let res;
+  try {
+    res = await fetch(`${API}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (networkErr) {
+    const err = new Error('Impossible de joindre le serveur. Vérifiez que le backend est démarré.');
+    err.detail = networkErr.message;
+    throw err;
+  }
+
+  if (!res.ok) {
+    let msg = `Erreur HTTP ${res.status}`;
+    let detail = null;
+    try {
+      const d = await res.json();
+      if (d.detail) {
+        if (typeof d.detail === 'string') msg = d.detail;
+        else { msg = JSON.stringify(d.detail); }
+      }
+      detail = d.detail || null;
+    } catch {}
+    const err = new Error(msg);
+    if (detail && typeof detail !== 'string') err.detail = JSON.stringify(detail);
+    throw err;
+  }
+
+  return res.json();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function simpleMarkdown(text) {
+  if (!text) return '';
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^#{3} (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^#{2} (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^---$/gm, '<hr/>')
+    .replace(/^• (.+)$/gm, '<li>$1</li>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>')
+    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[hul]|<hr)(.+)$/gm, (m, g) => g ? `<p>${g}</p>` : '')
+    .replace(/<p><\/p>/g, '');
+}
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
